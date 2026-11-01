@@ -137,7 +137,7 @@ export default function Home() {
         </section>
 
         <section className="about-section" id="about" aria-labelledby="about-title"><div className="shell about-grid">
-          <Reveal><p className="eyebrow">02 / A LITTLE ABOUT ME</p><h2 id="about-title">The person<br />behind the <em>code.</em></h2><div className="personal-mark" aria-hidden="true"><Logo /></div><p className="location">MAWANELLA, SRI LANKA</p></Reveal>
+          <Reveal><p className="eyebrow">02 / A LITTLE ABOUT ME</p><h2 id="about-title">The person<br />behind the <em>code.</em></h2><Image className="about-portrait" src="/images/neeshan-portrait.png" width={1122} height={1402} alt="Professional portrait of Neeshan Ismath" sizes="(max-width: 700px) 240px, 280px" /><p className="location">MAWANELLA, SRI LANKA</p></Reveal>
           <Reveal className="about-copy"><p className="about-lead">Curious by nature.<br />An engineer by practice.</p><p>I’m Neeshan, an Information Technology graduate from the University of Moratuwa. My work spans frontend development, backend systems, and quality assurance.</p><p>I enjoy connecting the pieces: an interface that feels right, an API that makes sense, and the testing that helps it hold together. Lately, I’ve been exploring how local AI can become part of useful everyday tools.</p><div className="education"><span className="small-label">EDUCATION</span><h3>BSc (Hons) in Information Technology</h3><p>University of Moratuwa <span>2022–2026</span></p></div><p className="outside-code">Away from the keyboard: <span>gaming, PC building, badminton & travelling.</span></p><a href="/Neeshan-Ismath-CV.pdf" className="button outline" download>Download my CV</a></Reveal>
         </div></section>
 
