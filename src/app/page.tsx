@@ -1,22 +1,66 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { motion, MotionConfig, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { motion, MotionConfig, useScroll, useSpring } from "motion/react";
 import { projects, type Project } from "./projects";
 
 const email = "neeshanbinismath@gmail.com";
 const github = "https://github.com/neeshan-ibn-ismath";
 const linkedin = "https://www.linkedin.com/in/neeshan-ismath-131282290/";
 const filters = ["All projects", "AI & automation", "Full stack"] as const;
+const projectCount = String(projects.length).padStart(2, "0");
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const preference = window.matchMedia(reducedMotionQuery);
+  preference.addEventListener("change", onChange);
+  return () => preference.removeEventListener("change", onChange);
+}
+
+function getReducedMotion() {
+  return window.matchMedia(reducedMotionQuery).matches;
+}
+
+function getServerReducedMotion() {
+  // CSS applies the browser preference before React has hydrated.
+  return false;
+}
 
 function Logo() {
   return <Image className="logo-image" src="/images/ni-logo-transparent.svg" width={660} height={660} alt="" sizes="200px" />;
 }
 
 function Reveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const reduced = useReducedMotion();
-  return <motion.div className={className} initial={{ y: reduced ? 0 : 22 }} whileInView={{ y: 0 }} viewport={{ once: true, amount: .12 }} transition={{ duration: .65, ease: [.22, 1, .36, 1] }}>{children}</motion.div>;
+  return <motion.div className={className} data-motion-entry="" initial={{ y: 22 }} whileInView={{ y: 0 }} viewport={{ once: true, amount: .12 }} transition={{ duration: .65, ease: [.22, 1, .36, 1] }}>{children}</motion.div>;
+}
+
+function DineScoreVisual() {
+  return (
+    <figure className="dinescore-visual">
+      <figcaption>Concept illustration <span>· Fictional examples</span></figcaption>
+      <div role="img" aria-label="Planned DineScore journey: discover restaurants on an Android app, visit a branch, then review the food, service and value. The map, restaurant and ratings are fictional.">
+        <div className="dinescore-mockups">
+          <div className="dinescore-phone">
+            <span className="dinescore-meta">Mawanella</span>
+            <strong>Explore nearby</strong>
+            <div className="dinescore-map"><i /><i /><i /></div>
+            <div className="dinescore-place"><strong>Sample Kitchen</strong><span>Example branch</span></div>
+          </div>
+          <div className="dinescore-feedback">
+            <span className="dinescore-meta">After a visit</span>
+            <strong>Visit feedback</strong>
+            <ul className="dinescore-ratings">
+              <li><span>Food</span><span className="dinescore-stars">★★★★<i>☆</i></span></li>
+              <li><span>Service</span><span className="dinescore-stars">★★★★★</span></li>
+              <li><span>Value</span><span className="dinescore-stars">★★★★<i>☆</i></span></li>
+            </ul>
+          </div>
+        </div>
+        <div className="dinescore-journey"><span>Discover</span><i /><span>Visit</span><i /><span>Review</span></div>
+      </div>
+    </figure>
+  );
 }
 
 function ProjectVisual({ id }: { id: string }) {
@@ -50,8 +94,8 @@ export default function Home() {
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
-  const prefersReduced = useReducedMotion();
-  const reduceMotion = paused || !!prefersReduced;
+  const prefersReduced = useSyncExternalStore(subscribeToReducedMotion, getReducedMotion, getServerReducedMotion);
+  const reduceMotion = paused || prefersReduced;
 
   useEffect(() => {
     if (!selected) return;
@@ -87,6 +131,7 @@ export default function Home() {
             <p className="eyebrow"><span className="tiny-cross" aria-hidden="true">✳</span> SOFTWARE ENGINEER · SRI LANKA</p>
             <motion.h1
               id="hero-title"
+              data-motion-entry=""
               initial={{ y: 20 }}
               animate={{ y: 0 }}
               transition={{ duration: .8 }}
@@ -113,20 +158,22 @@ export default function Home() {
 
         <section className="section shell work-section" id="work" aria-labelledby="work-title">
           <Reveal><div className="section-heading"><div><p className="eyebrow">01 / SELECTED WORK</p><h2 id="work-title">Built to do <em>more.</em></h2></div><p className="section-intro">Ideas made tangible.<br />A few things I’ve been building.</p></div></Reveal>
-          <div className="filter-row" role="group" aria-label="Filter projects">{filters.map(f => <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} className={filter === f ? "filter active" : "filter"}>{f}{f === "All projects" && <span>04</span>}</button>)}</div>
+          <div className="filter-row" role="group" aria-label="Filter projects">{filters.map(f => <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} className={filter === f ? "filter active" : "filter"}>{f}{f === "All projects" && <span>{projectCount}</span>}</button>)}</div>
           <p className="sr-only" aria-live="polite">{visibleProjects.length} projects shown</p>
           <div className="projects-grid">
-            {visibleProjects.map(project => <Reveal key={project.id} className={project.id === "clip-studio" ? "project-wrap featured" : "project-wrap"}>
+            {visibleProjects.map(project => <Reveal key={project.id} className={project.id === "dinescore" ? "project-wrap featured" : "project-wrap"}>
               <article className={`project-card ${project.id}`}>
-                {project.id === "clip-studio" ? <>
-                  <div className="feature-copy"><div className="project-kicker"><span>{project.label}</span><span>01</span></div><h3>{project.title}<span className="title-period">.</span></h3><p>{project.description}</p><div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><button className="button primary case-button" onClick={() => setSelected(project)}>Explore the project</button><div className="feature-footnote"><span>LOCAL AI</span><span>REAL VIDEO EXPORTS</span><span>PRIVACY FIRST</span></div></div>
-                  <div className="clip-diagram" role="img" aria-label="Workflow diagram: a long video timeline is analyzed locally, then refined into captioned clips in original, portrait, and square formats">
-                    <div className="clip-diagram-heading"><span>FROM FOOTAGE TO FOCUS</span><span>✳ LOCAL AI</span></div>
-                    <div className="clip-source"><div className="clip-source-label"><span>SOURCE RECORDING</span><span>16:9</span></div><div className="clip-wave" aria-hidden="true">{Array.from({ length: 48 }, (_, i) => <i key={i} style={{ height: `${18 + ((i * 17 + i * i * 3) % 55)}%` }} />)}<div className="clip-selection" /><div className="clip-scan" /></div><div className="clip-ruler" aria-hidden="true"><span>00:00</span><span>FIND THE MOMENT</span><span>END</span></div></div>
-                    <div className="clip-process"><span>DISCOVER</span><i /><span>REFINE</span><i /><span>EXPORT</span></div>
-                    <div className="clip-outputs" aria-hidden="true"><div className="clip-format landscape"><span>16:9</span><b>▶</b><div className="clip-caption-lines"><i /><i /></div></div><div className="clip-format portrait"><span>9:16</span><b>▶</b><div className="clip-caption-lines"><i /><i /></div></div><div className="clip-format square"><span>1:1</span><b>▶</b><div className="clip-caption-lines"><i /><i /></div></div></div>
-                    <div className="clip-diagram-footer"><span>ONE RECORDING. MORE POSSIBILITIES.</span><span>CAPTIONED & READY</span></div>
+                {project.id === "dinescore" ? <>
+                  <div className="feature-copy">
+                    <div className="project-kicker"><span>{project.label}</span><span>{project.number}</span></div>
+                    <h3>{project.title}<span className="title-period">.</span></h3>
+                    <p>{project.description}</p>
+                    <span className="feature-stack-label">Planned stack</span>
+                    <div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+                    <button className="button primary case-button" onClick={() => setSelected(project)}>Explore the project</button>
+                    <div className="feature-footnote"><span>Restaurant discovery</span><span>Visit-based reviews</span><span>Transparent ratings</span></div>
                   </div>
+                  <DineScoreVisual />
                 </> : <>
                   <ProjectVisual id={project.id} /><div className="project-body"><div className="project-kicker"><span>{project.label}</span><span>{project.number}</span></div><h3>{project.title}</h3><p>{project.description}</p><div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><button className="project-link" onClick={() => setSelected(project)}>View project <span aria-hidden="true">＋</span></button></div>
                 </>}
@@ -157,7 +204,7 @@ export default function Home() {
       </main>
       <footer className="footer shell"><div><a className="brand" href="#home" aria-label="Back to top"><Logo /></a><span>© {new Date().getFullYear()} Neeshan Ismath</span></div><div className="footer-links"><a href={github} target="_blank" rel="noopener noreferrer">GitHub</a><a href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a><button onClick={() => setPaused(!paused)} aria-pressed={paused}>{paused ? "Enable motion" : "Pause motion"}</button><a href="#home">Back to top</a></div></footer>
       <dialog ref={dialog} className="project-dialog" aria-labelledby="dialog-title" onClose={() => setSelected(null)} onClick={e => { if (e.target === e.currentTarget) closeProject(); }}>
-        {selected && <div className="dialog-content"><div className="dialog-top"><span className="eyebrow">PROJECT / {selected.number}</span><button className="close-button" onClick={closeProject} aria-label="Close project">✕</button></div><p className="project-kicker">{selected.label}</p><h2 id="dialog-title">{selected.title}<em>.</em></h2><p className="dialog-role">{selected.role}</p><p className="dialog-overview">{selected.overview}</p><div className="tags">{selected.tags.map(tag => <span key={tag}>{tag}</span>)}</div>{selected.id === "clip-studio" && <Image src="/images/clip-studio-workspace.png" alt="Clip Studio workspace with video upload, link import, and clip export workflow" width={2559} height={1271} className="dialog-image" />}<div className="case-details">{selected.details.map((detail, i) => <section key={detail.title}><span>0{i + 1}</span><div><h3>{detail.title}</h3><p>{detail.text}</p></div></section>)}</div>{selected.note && <p className="project-note">{selected.note}</p>}<div className="dialog-actions">{selected.source && <a className="button primary" href={selected.source} target="_blank" rel="noopener noreferrer">View repository</a>}<a className="button outline" href={`mailto:${email}?subject=${encodeURIComponent(`Let’s talk about ${selected.title}`)}`}>Discuss this project</a></div></div>}
+        {selected && <div className="dialog-content"><div className="dialog-top"><span className="eyebrow">PROJECT / {selected.number}</span><button className="close-button" onClick={closeProject} aria-label="Close project">✕</button></div><p className="project-kicker">{selected.label}</p><h2 id="dialog-title">{selected.title}<em>.</em></h2><p className="dialog-role">{selected.role}</p><p className="dialog-overview">{selected.overview}</p><div className="tags">{selected.tags.map(tag => <span key={tag}>{tag}</span>)}</div><div className="case-details">{selected.details.map((detail, i) => <section key={detail.title}><span>0{i + 1}</span><div><h3>{detail.title}</h3><p>{detail.text}</p></div></section>)}</div>{selected.note && <p className="project-note">{selected.note}</p>}<div className="dialog-actions">{selected.source && <a className="button primary" href={selected.source} target="_blank" rel="noopener noreferrer">View repository</a>}<a className="button outline" href={`mailto:${email}?subject=${encodeURIComponent(`Let’s talk about ${selected.title}`)}`}>Discuss this project</a></div></div>}
       </dialog>
     </div>
   </MotionConfig>;

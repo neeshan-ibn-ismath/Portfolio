@@ -15,19 +15,22 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    id: "clip-studio", number: "01", title: "Clip Studio", category: "AI & automation",
-    label: "FEATURED PROJECT · IN DEVELOPMENT",
-    description: "Long recordings. Worthwhile moments. A local video workspace that connects AI highlight discovery, captions, face tracking, and real video exports.",
-    tags: ["Node.js", "FFmpeg", "Whisper.cpp", "Ollama", "ONNX Runtime"],
-    overview: "A personal project exploring an end-to-end video editing workflow on a local computer. Creators can import footage, discover promising speech-based highlights, refine their selections, and export clips in different formats. Built iteratively with AI-assisted development.",
-    role: "Personal project · product direction & AI-assisted development",
+    id: "dinescore", number: "01", title: "DineScore", category: "Full stack",
+    label: "FEATURED PROJECT · PLANNING STAGE",
+    description: "DineScore is a community-driven food discovery and review platform designed for Sri Lanka, bringing together restaurant discovery, structured visit-based feedback, and transparent ratings.",
+    tags: ["Kotlin / Jetpack Compose", "TypeScript / Fastify", "PostgreSQL", "React"],
+    overview: "DineScore is a planned Neural Interactive product that aims to help people discover places to eat in Sri Lanka and make more informed dining decisions. The initial focus is Mawanella.",
+    role: "Neural Interactive · Founder, product direction and development coordination",
     details: [
-      { title: "Find the moment", text: "Ollama and Qwen3 analyze overlapping transcript windows to suggest short clips, longer continuous highlights, or custom durations. Source-backed ranges and duplicate filtering keep suggestions tied to the recording." },
-      { title: "Keep the context", text: "Whisper.cpp generates English captions locally. Captions can be edited, previewed, burned into MP4 exports, or downloaded as clip-relative SRT files." },
-      { title: "Frame and export", text: "ONNX Runtime runs face detection for a one-person auto-follow crop. FFmpeg handles portrait, square, and original-format H.264/AAC exports." },
-      { title: "Recover gracefully", text: "Transcription sections and analysis windows are checkpointed to disk. Cancellation and retry reuse completed work when the settings and transcript still match." },
+      { title: "Product vision", text: "Help people find local food establishments and decide where to eat using feedback tied to individual visits." },
+      { title: "Discovery", text: "The plan includes browsing and searching restaurant branches, viewing establishment profiles, and opening directions in an external map app or a phone number in the device’s dialer." },
+      { title: "Visit-based feedback", text: "The planned review model uses structured categories such as food, service and value, with controls for repeat visits and customer-weighted ratings." },
+      { title: "Trust and moderation", text: "The product plan includes workflows for reviewing reported content, protecting customer identities and limiting administrative access by role." },
+      { title: "Localization", text: "The customer app is planned to support English, Sinhala and Tamil." },
+      { title: "Architecture", text: "The planned stack pairs an Android app in Kotlin and Jetpack Compose with a TypeScript and Fastify API, a PostgreSQL database and a secure React web interface for administrators." },
+      { title: "My contribution", text: "I lead product direction, define requirements and coordinate development and AI-assisted engineering through Neural Interactive." },
     ],
-    note: "Local development prototype. Highlight discovery currently analyzes English speech, not visual events. Suggestions need human review and trim adjustment. No public demo or repository yet.",
+    note: "This case study describes planned capabilities. The illustration uses fictional examples.",
   },
   {
     id: "dataverse", number: "02", title: "Dataverse", category: "AI & automation",
